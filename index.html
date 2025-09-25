@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Viaje: Europa a tu Alcance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: Se ha diseñado una aplicación de una sola página con una barra de navegación fija superior para un acceso rápido y claro a las secciones clave: Resumen, Itinerario, Vuelos, Info Práctica y Servicios. Esta estructura de "dashboard" se eligió para permitir al viajero encontrar información específica de manera intuitiva sin tener que desplazarse por un documento largo. La sección de Itinerario es interactiva (acordeón), permitiendo al usuario enfocarse en un día a la vez, lo cual es ideal para la consulta rápida durante el viaje. Esta organización prioriza la usabilidad y la experiencia del usuario sobre la estructura lineal de los documentos originales. -->
+    <!-- Visualization & Content Choices: 
+    - Resumen del Viaje: Report Info -> Duración, países, ciudades -> Goal: Informar -> Viz/Method: Tarjetas de métricas clave y un gráfico de dona -> Interaction: Tooltips en el gráfico al pasar el mouse -> Justification: Ofrece un panorama rápido y visualmente atractivo de la magnitud del viaje. -> Library/Method: Chart.js (Canvas) y HTML/Tailwind.
+    - Itinerario Día a Día: Report Info -> Actividades diarias -> Goal: Organizar -> Viz/Method: Lista interactiva tipo acordeón -> Interaction: Clic para expandir/colapsar detalles de cada día -> Justification: Evita la sobrecarga de información, facilitando la consulta diaria de forma clara y ordenada. -> Library/Method: Vanilla JS, HTML/Tailwind.
+    - Vuelos, Info Práctica, Servicios: Report Info -> Datos de vuelos, consejos, lista de inclusiones -> Goal: Informar -> Viz/Method: Tablas y bloques de texto con íconos -> Interaction: Ninguna, se prioriza la legibilidad -> Justification: La presentación estructurada en tablas y listas temáticas es la más efectiva para datos y consejos de referencia. -> Library/Method: HTML/Tailwind con caracteres Unicode para íconos. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #F8F7F4;
+            color: #333333;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+            padding-bottom: 4px;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #5A7D8B;
+            transition: width 0.3s ease;
+        }
+        .nav-link.active::after,
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .day-header.open .chevron {
+            transform: rotate(180deg);
+        }
+        .chevron {
+            transition: transform 0.3s ease;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-[#5A7D8B] text-white py-6 shadow-md">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold">Europa a tu Alcance</h1>
+            <p class="mt-1 text-lg">Salida Grupal: 5 de Octubre 2025</p>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 bg-[#F8F7F4]/90 backdrop-blur-sm z-10 shadow-sm">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-center items-center space-x-4 md:space-x-8 py-3 overflow-x-auto">
+                <a href="#resumen" class="nav-link font-semibold text-gray-700 hover:text-[#5A7D8B] whitespace-nowrap">Resumen</a>
+                <a href="#itinerario" class="nav-link font-semibold text-gray-700 hover:text-[#5A7D8B] whitespace-nowrap">Itinerario</a>
+                <a href="#vuelos" class="nav-link font-semibold text-gray-700 hover:text-[#5A7D8B] whitespace-nowrap">Vuelos</a>
+                <a href="#info" class="nav-link font-semibold text-gray-700 hover:text-[#5A7D8B] whitespace-nowrap">Info Práctica</a>
+                <a href="#servicios" class="nav-link font-semibold text-gray-700 hover:text-[#5A7D8B] whitespace-nowrap">Servicios Incluidos</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 md:py-12">
+
+        <section id="resumen" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5A7D8B]">Tu Aventura Europea</h2>
+            <p class="text-center text-lg text-gray-600 mb-10 max-w-3xl mx-auto">
+                Aquí tienes un vistazo general de tu próximo viaje. Esta sección te ofrece un resumen con los datos más importantes de tu recorrido por tres de los países más fascinantes de Europa. Prepárate para una experiencia inolvidable.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center border-t-4 border-[#5A7D8B]">
+                    <div class="text-4xl mb-2">🌍</div>
+                    <h3 class="text-xl font-bold text-gray-800">19 Días</h3>
+                    <p class="text-gray-500">De pura aventura</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center border-t-4 border-[#5A7D8B]">
+                    <div class="text-4xl mb-2">🇪🇸🇫🇷🇮🇹</div>
+                    <h3 class="text-xl font-bold text-gray-800">3 Países</h3>
+                    <p class="text-gray-500">España, Francia e Italia</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center border-t-4 border-[#5A7D8B]">
+                    <div class="text-4xl mb-2">🏙️</div>
+                    <h3 class="text-xl font-bold text-gray-800">11+ Ciudades</h3>
+                    <p class="text-gray-500">Y destinos increíbles</p>
+                </div>
+                 <div class="bg-white p-6 rounded-xl shadow-lg text-center border-t-4 border-[#5A7D8B]">
+                    <div class="text-4xl mb-2">🏨</div>
+                    <h3 class="text-xl font-bold text-gray-800">16 Noches</h3>
+                    <p class="text-gray-500">De alojamiento incluido</p>
+                </div>
+            </div>
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold text-center mb-4 text-[#5A7D8B]">Noches por País</h3>
+                <div class="chart-container">
+                    <canvas id="nightsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="itinerario" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5A7D8B]">Itinerario Detallado</h2>
+             <p class="text-center text-lg text-gray-600 mb-10 max-w-3xl mx-auto">
+                Explora el plan de cada día. Haz clic en cualquier día para desplegar los detalles de las actividades, traslados y momentos libres que te esperan. Así podrás anticipar cada etapa de tu viaje.
+            </p>
+            <div id="itinerary-container" class="space-y-4">
+            </div>
+        </section>
+
+        <section id="vuelos" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5A7D8B]">Información de Vuelos</h2>
+             <p class="text-center text-lg text-gray-600 mb-10 max-w-3xl mx-auto">
+                Todos los detalles de tus vuelos están aquí. Consulta los horarios, números de vuelo y rutas para estar siempre preparado. Recuerda que los horarios son siempre locales para cada aeropuerto.
+            </p>
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="border-b-2 border-gray-200">
+                        <tr>
+                            <th class="py-3 px-4 font-bold text-gray-700">Nro. de Vuelo</th>
+                            <th class="py-3 px-4 font-bold text-gray-700">Fecha</th>
+                            <th class="py-3 px-4 font-bold text-gray-700">Tramo</th>
+                            <th class="py-3 px-4 font-bold text-gray-700">Horarios</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-3 px-4">LA 3203</td>
+                            <td class="py-3 px-4">05 Octubre</td>
+                            <td class="py-3 px-4">Foz - San Pablo</td>
+                            <td class="py-3 px-4">14:55 - 16:30</td>
+                        </tr>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-3 px-4">LA 8066</td>
+                            <td class="py-3 px-4">05 Octubre</td>
+                            <td class="py-3 px-4">San Pablo - Madrid</td>
+                            <td class="py-3 px-4">23:00 - 14:00 (+1)</td>
+                        </tr>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-3 px-4">LA 8065</td>
+                            <td class="py-3 px-4">22 Octubre</td>
+                            <td class="py-3 px-4">Madrid - San Pablo</td>
+                            <td class="py-3 px-4">23:45 - 05:10 (+1)</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4">LA 3200</td>
+                            <td class="py-3 px-4">23 Octubre</td>
+                            <td class="py-3 px-4">San Pablo - Foz</td>
+                            <td class="py-3 px-4">07:45 - 09:35</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="info" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5A7D8B]">Información Práctica</h2>
+            <p class="text-center text-lg text-gray-600 mb-10 max-w-3xl mx-auto">
+                Hemos recopilado todos los consejos útiles para que tu viaje sea más cómodo y seguro. Desde el clima y qué ropa llevar, hasta la moneda local y recomendaciones de equipaje.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-bold text-[#5A7D8B] mb-3">🌡️ Clima y Vestimenta</h3>
+                    <p class="text-gray-600">En octubre, Europa está en otoño. Espera temperaturas frescas, promediando entre 10°C y 20°C. Se recomienda vestir por capas: ropa cómoda para caminar, camisas, sweaters livianos y una campera abrigada para las noches o días más fríos.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-bold text-[#5A7D8B] mb-3">💶 Moneda y Gastos</h3>
+                    <p class="text-gray-600">La moneda oficial es el Euro (€). Se aceptan tarjetas en la mayoría de los comercios. Evita llevar billetes de 500€, ya que puede ser difícil cambiarlos. Se estima un gasto diario de 80 a 100 euros por persona para comidas y extras.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-bold text-[#5A7D8B] mb-3">🔌 Electricidad</h3>
+                    <p class="text-gray-600">El voltaje común en Europa es de 220V. Los enchufes son de tipo F (dos clavijas redondas). Es indispensable llevar un adaptador universal para poder cargar tus dispositivos electrónicos sin problemas.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-bold text-[#5A7D8B] mb-3">🧳 Equipaje Permitido</h3>
+                    <p class="text-gray-600">Tu pasaje aéreo incluye <strong>1 equipaje de 23 kgs en bodega</strong> más <strong>1 carry-on de 10 kgs en cabina</strong>. Recuerda no llevar líquidos, geles, cremas o elementos cortopunzantes en el equipaje de mano.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="servicios" class="scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5A7D8B]">Servicios Incluidos</h2>
+            <p class="text-center text-lg text-gray-600 mb-10 max-w-3xl mx-auto">
+                Para tu tranquilidad, aquí tienes un listado completo de todo lo que cubre tu paquete de viaje. Revisa los traslados, alojamientos, visitas y extras que ya están organizados para ti.
+            </p>
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Aéreos desde Foz en clase económica.</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Traslados Posadas - Foz - Posadas.</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Traslados aeropuerto - hotel - aeropuerto en destino.</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>16 noches de alojamiento en hoteles 3* con desayuno.</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Guía de habla hispana acompañante en Europa.</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Autocar panorámico para todo el recorrido.</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Visitas panorámicas con guías en Madrid, París, Venecia, Roma y Barcelona.</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Traslado al Palacio de Versalles (entrada no incluida).</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Traslado al barrio Montmartre en París.</li>
+                     <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Traslado al Trastevere en Roma.</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Paseo en barco en Venecia (Tronchetto / Plaza San Marcos).</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Entrada a fábrica de Cristal de Murano en Venecia.</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Asistencia al Viajero (cobertura USD 150.000).</li>
+                    <li class="flex items-start"><span class="text-[#5A7D8B] mr-3 mt-1">✓</span>Acompañamiento desde Argentina (base 20 pasajeros).</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#5A7D8B] text-white mt-16 py-6">
+        <div class="container mx-auto px-4 text-center">
+            <p>Un viaje organizado por Mazza Turismo.</p>
+            <p class="text-sm opacity-80">¡Que tengas una aventura increíble!</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const itineraryData = [
+                { day: 1, date: "05/10", title: "Posadas - Foz - San Pablo", details: "Salida desde Posadas en bus hacia el aeropuerto de Foz de Iguazú. Vuelo a San Pablo, arribo y conexión hacia Madrid. Noche a bordo." },
+                { day: 2, date: "06/10", title: "Llegada a Madrid", details: "Llegada a Madrid y traslado al hotel. Por la tarde, visita panorámica de la ciudad para conocer puntos como el Palacio Real y la Fuente de Cibeles. Finalizamos en la Plaza Mayor para disfrutar del ambiente nocturno." },
+                { day: 3, date: "07/10", title: "Madrid", details: "Día libre en Madrid. Opcionalmente, se ofrece una excursión a la histórica ciudad de Toledo." },
+                { day: 4, date: "08/10", title: "Madrid - San Sebastián - Burdeos", details: "Salida temprano de Madrid. Viaje por el País Vasco con parada en San Sebastián para almorzar y pasear. Continuación hacia Francia, llegando a Burdeos al final de la tarde." },
+                { day: 5, date: "09/10", title: "Burdeos - Chambord - París", details: "Viaje por el Valle del Loira. Parada en Chambord para admirar su castillo (entrada no incluida). Llegada a París por la tarde. Por la noche, traslado al barrio bohemio de Montmartre." },
+                { day: 6, date: "10/10", title: "París", details: "Por la mañana, visita panorámica de París para ver la Torre Eiffel, los Campos Elíseos y el Arco del Triunfo. Tarde libre. Opcionalmente, visita al Museo del Louvre y paseo en barco por el Sena." },
+                { day: 7, date: "11/10", title: "París", details: "Día libre. Se incluye traslado al Palacio de Versalles (entrada no incluida)." },
+                { day: 8, date: "12/10", title: "París - Turín", details: "Viaje hacia el sur. Cruzando los Alpes por el túnel de Mont Blanc, una de las obras de ingeniería más largas de Europa. Llegada a Turín, capital del Piamonte. Tiempo para pasear." },
+                { day: 9, date: "13/10", title: "Turín - Venecia", details: "Viaje por la llanura del río Po hacia Venecia. Llegada a la hora del almuerzo. Incluimos un paseo en barco hasta la Plaza de San Marcos y visita a una fábrica de cristal de Murano. Tarde libre." },
+                { day: 10, date: "14/10", title: "Venecia - Florencia", details: "Cruce de los Apeninos hacia Florencia. Llegada a la hora del almuerzo. Por la tarde, visita panorámica con guía local para ver el Ponte Vecchio, el Duomo y la Plaza de la Signoria." },
+                { day: 11, date: "15/10", title: "Florencia - Asís - Roma", details: "Viaje a través de paisajes toscanos. Parada en Asís para conocer la Basílica de San Francisco. Continuación hacia Roma. Por la noche, traslado al Trastevere para cenar." },
+                { day: 12, date: "16/10", title: "Roma", details: "Por la mañana, visita panorámica de la 'Ciudad Eterna' para ver el Coliseo Romano, el Foro Romano y el Vaticano. Tarde libre. Opcionalmente, visita a los Museos Vaticanos y la Capilla Sixtina." },
+                { day: 13, date: "17/10", title: "Roma", details: "Día libre. Opcionalmente, se puede realizar una excursión a Nápoles, Capri y Pompeya." },
+                { day: 14, date: "18/10", title: "Roma - Pisa - Costa Azul", details: "Viaje hacia el norte. Parada en Pisa para ver el 'Campo de los Milagros' y la famosa Torre Inclinada. Continuación por la Riviera Italiana hasta la Costa Azul. Llegada a Niza al final del día." },
+                { day: 15, date: "19/10", title: "Costa Azul - Mónaco - Barcelona", details: "Tiempo libre en Niza. Luego, breve viaje para conocer el Principado de Mónaco. Continuación por la autopista del Mediterráneo hacia Barcelona. Llegada al final del día." },
+                { day: 16, date: "20/10", title: "Barcelona", details: "Por la mañana, visita panorámica de la ciudad, incluyendo las obras de Gaudí, las Ramblas y los recuerdos de las Olimpiadas. Tarde libre." },
+                { day: 17, date: "21/10", title: "Barcelona - Zaragoza - Madrid", details: "Salida hacia Zaragoza. Tiempo para visitar la Basílica del Pilar. Continuación hacia Madrid. Llegada al final de la tarde. Tiempo de despedida con una cena de regalo." },
+                { day: 18, date: "22/10", title: "Madrid - San Pablo", details: "Desayuno. Día libre. A la hora prevista, traslado al aeropuerto para tomar el vuelo con destino a San Pablo. Noche a bordo." },
+                { day: 19, date: "23/10", title: "San Pablo - Foz - Posadas", details: "Arribo a San Pablo y conexión a Foz de Iguazú. Traslado en bus a Posadas. Fin de los servicios." },
+            ];
+
+            const itineraryContainer = document.getElementById('itinerary-container');
+            itineraryData.forEach(item => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'bg-white rounded-xl shadow-lg border-l-4 border-transparent hover:border-[#5A7D8B] transition-all duration-300';
+
+                dayElement.innerHTML = `
+                    <div class="day-header flex justify-between items-center p-4 cursor-pointer">
+                        <div class="flex items-center">
+                            <div class="bg-[#5A7D8B] text-white rounded-full w-12 h-12 flex flex-col items-center justify-center mr-4">
+                                <span class="text-xs font-bold">${item.date}</span>
+                                <span class="text-lg font-bold">${item.day}</span>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800">${item.title}</h3>
+                        </div>
+                        <div class="chevron text-2xl text-[#5A7D8B]">
+                            <span>&#9660;</span>
+                        </div>
+                    </div>
+                    <div class="day-details hidden p-4 pt-0">
+                        <p class="text-gray-600 pl-16">${item.details}</p>
+                    </div>
+                `;
+                itineraryContainer.appendChild(dayElement);
+            });
+
+            itineraryContainer.addEventListener('click', function(e) {
+                const header = e.target.closest('.day-header');
+                if (header) {
+                    const details = header.nextElementSibling;
+                    const isOpen = header.classList.contains('open');
+                    
+                    document.querySelectorAll('.day-header').forEach(h => h.classList.remove('open'));
+                    document.querySelectorAll('.day-details').forEach(d => d.classList.add('hidden'));
+
+                    if (!isOpen) {
+                        header.classList.add('open');
+                        details.classList.remove('hidden');
+                    }
+                }
+            });
+
+            const ctx = document.getElementById('nightsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Italia', 'Francia', 'España'],
+                    datasets: [{
+                        label: 'Noches por País',
+                        data: [6, 5, 5],
+                        backgroundColor: [
+                            '#8AB0AB',
+                            '#5A7D8B',
+                            '#D0B8A8',
+                        ],
+                        borderColor: '#F8F7F4',
+                        borderWidth: 4,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    family: 'Montserrat'
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + ' noches';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+        });
+    </script>
+</body>
+</html>
